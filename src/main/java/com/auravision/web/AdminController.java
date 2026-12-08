@@ -21,6 +21,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -125,6 +126,7 @@ public class AdminController {
         return summary(user);
     }
 
+    @Transactional
     @PostMapping("/api/admin/users/{id}/password")
     public Map<String, Object> resetPassword(HttpServletRequest request, @PathVariable Long id,
                                              @Valid @RequestBody PasswordReset body) {

@@ -50,11 +50,15 @@ public class CloudflareImageClient {
     }
 
     public GeminiClient.Media generateImage(String prompt, String aspectRatio, String modelKey) throws Exception {
+        // Temporary compatibility routing: Cloudflare retired the legacy SDXL and DreamShaper
+        // Workers AI model IDs on 2026-11-20 (HTTP 410). Keep the existing UI/plan keys stable,
+        // but route every supported AuraVision mode through the still-available FLUX.1 Schnell
+        // model until separately approved replacements are configured and tested.
         String cloudflareModel = switch (modelKey == null ? MODEL_KEY : modelKey) {
-            case "cloudflare-flux-schnell" -> "@cf/black-forest-labs/flux-1-schnell";
-            case "cloudflare-sdxl-lightning" -> "@cf/bytedance/stable-diffusion-xl-lightning";
-            case "cloudflare-sdxl-base" -> "@cf/stabilityai/stable-diffusion-xl-base-1.0";
-            case "cloudflare-dreamshaper" -> "@cf/lykon/dreamshaper-8-lcm";
+            case "cloudflare-flux-schnell",
+                 "cloudflare-sdxl-lightning",
+                 "cloudflare-sdxl-base",
+                 "cloudflare-dreamshaper" -> "@cf/black-forest-labs/flux-1-schnell";
             default -> throw new IllegalArgumentException("Unsupported AuraVision Cloudflare model.");
         };
         if (accountId.isBlank() || apiToken.isBlank()) {
